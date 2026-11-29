@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Статистика · Человек или ИИ?{% endblock %}
+{% block layout %}{% if not login %}wide{% endif %}{% endblock %}
+{% block content %}
+<section class="card">
+  {% if login %}
+    <h1>Вход в статистику</h1>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="password">Пароль администратора</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      <button>Войти</button>
+    </form>
+  {% else %}
+    <h1>Статистика опроса</h1>
+    <p>Завершённых попыток — {{ rows|length }}</p>
+    <div class="actions">
+      <a class="button" href="{{ url_for('export_csv') }}">Скачать CSV</a>
+      <form method="post" action="{{ url_for('admin_logout') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="secondary">Выйти</button>
+      </form>
+    </div>
+    {% for date, nickname, answers in rows %}
+      <details>
+        <summary><strong>{{ nickname }}</strong><span>{{ date.replace('T', ' ') }} · {{ answers|selectattr('correct')|list|length }} из {{ total }}</span></summary>
+        <ol class="results">
+          {% for answer in answers %}
+            <li>{{ answer.question }} <strong>{{ answer.answer }}</strong> · {{ 'верно' if answer.correct else 'неверно' }}</li>
+          {% endfor %}
+        </ol>
+      </details>
+    {% else %}
+      <p class="muted">Здесь появятся результаты после первого завершённого опроса.</p>
+    {% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Человек или ИИ?{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top"><a href="{{ url_for('home') }}">Человек или ИИ?</a></header>
+  <main class="{% block layout %}{% endblock %}">{% block content %}{% endblock %}</main>
+</body>
+</html>

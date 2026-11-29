@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  {% if screen == 'home' %}
+    <p class="eyebrow">Опрос · {{ total }} вопросов</p>
+    <h1>Человек или ИИ?</h1>
+    <p class="muted">Посмотрите изображения и видео, послушайте аудио и решите, что из этого создано искусственным интеллектом.</p>
+    <form method="post" action="{{ url_for('start') }}" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="nickname">Как вас называть?</label>
+      <input id="nickname" name="nickname" placeholder="Ваш ник" maxlength="60" required>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      <button>Начать опрос</button>
+    </form>
+  {% else %}
+    <p class="eyebrow" id="progress-label">Вопрос {{ number }} из {{ total }}</p>
+    <progress value="{{ number if feedback else number - 1 }}" max="{{ total }}" aria-labelledby="progress-label"></progress>
+    <h1>{{ question.title }}</h1>
+    {% set media_url = url_for('static', filename=question.source) if question.source.startswith('media/') else question.source %}
+    <div class="media">
+      {% if question.type == 'image' %}
+        <img src="{{ media_url }}" alt="{{ question.get('alt', 'Изображение к вопросу') }}">
+      {% elif question.type == 'video' %}
+        <video src="{{ media_url }}" controls playsinline preload="metadata">Ваш браузер не поддерживает видео.</video>
+      {% else %}
+        <audio src="{{ media_url }}" controls preload="metadata">Ваш браузер не поддерживает аудио.</audio>
+      {% endif %}
+    </div>
+    {% if feedback %}
+      <div class="feedback {{ 'right' if feedback.correct else 'wrong' }}">
+        <h2>{{ 'Верно' if feedback.correct else 'Неверно' }}</h2>
+        <p>Ваш ответ — {{ feedback.answer|lower }}. Правильный ответ — {{ labels[question.correct]|lower }}.</p>
+        {% if question.comment %}<p class="comment">{{ question.comment }}</p>{% endif %}
+      </div>
+      {% if score is not none %}
+        <h2>Опрос завершён</h2>
+        <p>Ваш результат — <strong>{{ score }} из {{ total }}</strong>. Ответы сохранены.</p>
+        <a class="button secondary" href="{{ url_for('home') }}">На главную</a>
+      {% else %}
+        <a class="button" href="{{ url_for('question_page', number=number + 1) }}">Далее</a>
+      {% endif %}
+    {% else %}
+      <form method="post" class="stack">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <fieldset>
+          <legend>Выберите ответ</legend>
+          <div class="choices">
+            {% for value, label in labels.items() %}
+              <label class="choice"><input type="radio" name="answer" value="{{ value }}" required>{{ label }}</label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <button>Ответить</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
